@@ -1,0 +1,3 @@
+student_code,name,email,college,department,degree,passout_year,cgpa,backlogs
+DIT-1301,Mira Shah,mira@placementdesk.example.com,Deccan Institute of Technology,Computer Engineering,BE,2027,8.6,0
+DIT-1302,Dev Rao,dev@placementdesk.example.com,Deccan Institute of Technology,Computer Engineering,BE,2027,6.1,1

@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 32" fill="#62359A"><title>Placement Desk</title>
+  <path fill-rule="evenodd" d="M0 4h8a8 8 0 1 1 0 16H5v8H0ZM5 9v6h3a3 3 0 1 0 0-6ZM18 4h3a11 11 0 0 1 11 11v2a11 11 0 0 1-11 11H18ZM23 10v12q4-1 4-6t-4-6Z"/>
+  <path d="M5 16h15v4H5z"/>
+  <text x="41" y="23.5" font-family="Segoe UI,Arial,sans-serif" font-size="21" font-weight="700" letter-spacing="-.8" fill="#21192D">Placement Desk</text>
+</svg>

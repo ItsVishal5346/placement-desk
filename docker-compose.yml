@@ -1,0 +1,66 @@
+name: placement-desk
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: placement
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in the root .env}
+      POSTGRES_DB: placementdesk
+    volumes:
+      - database:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "placement", "-d", "placementdesk"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+    restart: unless-stopped
+
+  api:
+    build: ./backend
+    depends_on:
+      db:
+        condition: service_healthy
+    environment: &api-env
+      ENVIRONMENT: ${PLACEMENT_ENVIRONMENT:-development}
+      DATABASE_URL: postgresql+psycopg://placement:${POSTGRES_PASSWORD}@db:5432/placementdesk
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in the root .env}
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:8080}
+      STORAGE_DIR: /data
+      CAMPUS_TIMEZONE: ${CAMPUS_TIMEZONE:-Asia/Kolkata}
+      SMTP_HOST: ${SMTP_HOST:-}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+      SMTP_SENDER: ${SMTP_SENDER:-}
+      SMTP_MODE: ${SMTP_MODE:-starttls}
+    volumes:
+      - uploads:/data
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/health', timeout=3)"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  email:
+    build: ./backend
+    depends_on:
+      api:
+        condition: service_healthy
+    environment: *api-env
+    command: ["python", "-m", "app.services.events"]
+    restart: unless-stopped
+
+  web:
+    build: ./frontend
+    depends_on:
+      api:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8080}:80"
+    restart: unless-stopped
+
+volumes:
+  database:
+  uploads:
+
